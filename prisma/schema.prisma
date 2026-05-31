@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Collection {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  description String
+  imageUrl    String
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id                 Int        @id @default(autoincrement())
+  name               String
+  slug               String     @unique
+  description        String
+  category           String
+  badge              String?
+  imageUrl           String
+  rating             Int        @default(5)
+  priceCents         Int
+  originalPriceCents Int?
+  collectionId       Int?
+  collection         Collection? @relation(fields: [collectionId], references: [id])
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+}

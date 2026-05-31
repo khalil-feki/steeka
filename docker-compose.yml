@@ -1,0 +1,26 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: steeka
+      MYSQL_USER: steeka
+      MYSQL_PASSWORD: steeka
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql://steeka:steeka@db:3306/steeka
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
