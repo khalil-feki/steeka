@@ -3,16 +3,20 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 import Link from "next/link";
+import AddToCartButton from "@/app/components/AddToCartButton";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600; // Revalidate every hour
 
 type ProductPageProps = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export default async function ProductPage({ params }: ProductPageProps) {
+  const { slug: rawSlug } = await params;
+  const slug = decodeURIComponent(rawSlug);
+
   const product = await prisma.product.findUnique({
-    where: { slug: params.slug },
+    where: { slug },
     include: { collection: true },
   });
 
@@ -49,9 +53,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {product.collection ? <span>Collection: {product.collection.name}</span> : null}
           </div>
           <div className="product-detail__actions">
-            <Link href="/cart" className="btn primary">
-              Add to Cart
-            </Link>
+            <AddToCartButton
+              productId={product.id}
+              productName={product.name}
+              productImage={product.imageUrl}
+            />
             <Link href="/wishlist" className="btn outline">
               Save to Wishlist
             </Link>

@@ -11,8 +11,8 @@ model Collection {
   id          Int       @id @default(autoincrement())
   name        String
   slug        String    @unique
-  description String
-  imageUrl    String
+  description String    @db.Text
+  imageUrl    String    @db.LongText
   products    Product[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -22,15 +22,90 @@ model Product {
   id                 Int        @id @default(autoincrement())
   name               String
   slug               String     @unique
-  description        String
+  description        String     @db.Text
   category           String
   badge              String?
-  imageUrl           String
+  imageUrl           String     @db.LongText
   rating             Int        @default(5)
   priceCents         Int
   originalPriceCents Int?
   collectionId       Int?
   collection         Collection? @relation(fields: [collectionId], references: [id])
+  cartItems          CartItem[]
+  orderItems         OrderItem[]
+  userId             Int?       // Who added the product
+  user               User?      @relation(fields: [userId], references: [id])
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String
+  name         String?
+  phoneNumber  String?    // Added phone number
+  role         String     @default("USER") // USER or ADMIN
+  sessions     Session[]
+  cartItems    CartItem[]
+  orders       Order[]
+  products     Product[]  // Products added by this user
+  messages     ContactMessage[] // Messages sent by this user
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id])
+  items       OrderItem[]
+  totalCents  Int
+  phoneNumber String?     // Added phone number to order
+  status      String      @default("PENDING") // PENDING, COMPLETED, CANCELLED
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  priceCents Int
+}
+
+model ContactMessage {
+  id          Int      @id @default(autoincrement())
+  userId      Int?     // Link to user if logged in
+  user        User?    @relation(fields: [userId], references: [id])
+  brand       String
+  contact     String?
+  email       String
+  phoneNumber String?  // Added phone number
+  overview    String   @db.Text
+  createdAt   DateTime @default(now())
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  quantity  Int      @default(1)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
 }

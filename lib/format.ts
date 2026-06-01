@@ -1,7 +1,7 @@
 export function formatPrice(cents: number) {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("fr-TN", {
     style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
+    currency: "TND",
+    minimumFractionDigits: 3,
+  }).format(cents / 1000);
 }

@@ -6,7 +6,9 @@ type RouteParams = {
 };
 
 export async function GET(_request: Request, { params }: RouteParams) {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  const slug = decodeURIComponent(rawSlug);
+  
   const product = await prisma.product.findUnique({
     where: { slug },
     include: { collection: true },

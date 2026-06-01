@@ -19,3 +19,12 @@ export type Collection = {
   description: string;
   imageUrl: string;
 };
+
+export type User = {
+  id: number;
+  email: string;
+  name: string | null;
+  phoneNumber: string | null;
+  role: string;
+  createdAt: string;
+};

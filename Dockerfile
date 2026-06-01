@@ -19,4 +19,6 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/prisma ./prisma
 EXPOSE 3000
-CMD ["sh", "-c", "npx prisma db push && npx prisma db seed && node server.js"]
+# Removed db push and seed from CMD for performance and stability.
+# They should be run manually or as part of a release phase.
+CMD ["node", "server.js"]

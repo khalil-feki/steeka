@@ -1,8 +1,9 @@
 import Link from "next/link";
 import prisma from "@/lib/prisma";
 import ProductCard from "@/app/components/ProductCard";
+import NewsletterForm from "@/app/components/NewsletterForm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600; // Revalidate every hour
 
 const marqueeItems = [
   "Women's Fashion",
@@ -176,7 +177,7 @@ export default async function Home() {
         <div className="editorial-content">
           <div className="label gold">Feature Editorial</div>
           <h2 className="headline">Summer Editorial <em>2026</em></h2>
-          <p>Starting at $29.99. Crafted in-house for fashion houses with ambition.</p>
+          <p>Starting at 85.000 TND. Crafted in-house for fashion houses with ambition.</p>
           <Link href="/collections" className="btn primary">
             Discover the Story
           </Link>
@@ -266,13 +267,7 @@ export default async function Home() {
             <h2 className="headline">Intelligence in your <em>inbox</em></h2>
             <p className="muted">Strategy insights, fashion foresight, and editorial drops from steeka.</p>
           </div>
-          <form className="newsletter-form">
-            <input type="email" placeholder="Email address" required />
-            <button className="btn primary" type="submit">
-              Subscribe →
-            </button>
-            <div className="newsletter-note">We respect your privacy. Unsubscribe anytime.</div>
-          </form>
+          <NewsletterForm />
         </div>
       </section>
     </>

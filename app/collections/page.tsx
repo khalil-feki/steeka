@@ -1,7 +1,7 @@
 import prisma from "@/lib/prisma";
 import CollectionsClient from "@/app/components/CollectionsClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600; // Revalidate every hour
 
 export default async function CollectionsPage() {
   const collections = await prisma.collection.findMany({

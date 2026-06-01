@@ -1,10 +1,44 @@
 const { PrismaClient } = require("@prisma/client");
+const crypto = require("crypto");
 
 const prisma = new PrismaClient();
 
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.pbkdf2Sync(password, salt, 1000, 64, "sha512").toString("hex");
+  return `${salt}:${hash}`;
+}
+
 async function main() {
+  await prisma.session.deleteMany();
+  await prisma.cartItem.deleteMany();
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.contactMessage.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.user.deleteMany();
   await prisma.collection.deleteMany();
+
+  const adminPasswordHash = hashPassword("adminsteeka");
+  const userPasswordHash = hashPassword("usersteeka");
+
+  await prisma.user.createMany({
+    data: [
+      {
+        email: "admin@steeka.com",
+        passwordHash: adminPasswordHash,
+        name: "Steeka Admin",
+        role: "ADMIN",
+      },
+      {
+        email: "user@steeka.com",
+        passwordHash: userPasswordHash,
+        name: "Luxe Client",
+        role: "USER",
+      },
+    ],
+  });
+  console.log("Seeded default users.");
 
   const collections = await prisma.collection.createMany({
     data: [
